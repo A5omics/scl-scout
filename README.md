@@ -1,0 +1,58 @@
+# Sentinel-2 cloud screening for one field or site
+
+SCL Scout finds the latest Sentinel-2 L2A scene that meets a local clear-pixel threshold. Use a WGS84 square or one GeoJSON Polygon. The [agent skill](skills/scl-scout/SKILL.md) and a dependency-free Node.js client show how to handle a match, a rejected pass and an empty search.
+
+[Try a site without a key](https://scl-scout.9f2rz92f8p.workers.dev/?via=agent) · [API guide](https://scl-scout.9f2rz92f8p.workers.dev/docs?via=agent#agents) · [OpenAPI 3.1](https://scl-scout.9f2rz92f8p.workers.dev/openapi.json)
+
+## Why calculate cloud cover inside the boundary?
+
+On December 25, 2026 the same Sentinel-2 image covered two 400 m squares in Washington, DC just 3.65 km apart.
+
+| Square | Tile cloud cover | Qualifying pixels | Local clear | 90% minimum |
+| --- | ---: | ---: | ---: | --- |
+| RFK Stadium area | 59.08% | 385 / 400 | 96.25% | Pass |
+| Kenilworth area | 59.08% | 0 / 400 | 0% | Skip |
+
+A single tile rule would make the same decision for both squares. [Inspect the two grids and download the observations](https://scl-scout.9f2rz92f8p.workers.dev/sentinel-2-cloud-mask?via=agent#same-scene) or check the [original STAC record](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_18SUJ_20261225_0_L2A).
+
+## Run two historical examples without signing up
+
+Use Node.js 22 or later. Inspect [the client](scout-agent.mjs) before running it. Each command fetches a saved California response. Neither sends a key or consumes a search.
+
+```sh
+node scout-agent.mjs --sample
+node scout-agent.mjs --miss
+```
+
+The same December 16 scene qualifies at 80% and falls short at 100%. It has 143 clear cells out of 174. The other 31 are thin cirrus. The second command keeps `latest` null and returns the observation under `best_rejected`.
+
+## Use the agent skill
+
+Read [SKILL.md](skills/scl-scout/SKILL.md) or copy its folder into your tool’s skills directory. With the [Skills CLI](https://github.com/vercel-labs/skills), list the available skill before installing it.
+
+```sh
+npx skills add A5omics/scl-scout --list
+npx skills add A5omics/scl-scout --skill scl-scout
+```
+
+Try asking the agent to explain why the archived 100% field check failed. Ask for the acquisition time, local pixel counts and source URL. No live lookup is needed.
+
+## Run a current search
+
+Create a key in the [console](https://scl-scout.9f2rz92f8p.workers.dev/console?via=agent). Set `SCL_KEY` privately in your local environment. Keep credentials out of prompts, URLs and commits. Only use coordinates you can share with the service.
+
+```sh
+node scout-agent.mjs --live site.json
+```
+
+[site.json](site.json) is a small California polygon. Replace it with your own geometry or a point such as `{"lat":39.515,"lon":-119.805,"width_m":1000,"min_clear":90}`. One successful API response uses one search even if it is cached or nothing passes. The client makes one request and prints JSON including the remaining allowance. See [pricing](https://scl-scout.9f2rz92f8p.workers.dev/?via=agent#pricing), [usage limits](https://scl-scout.9f2rz92f8p.workers.dev/docs?via=agent#limits) and [data handling](https://scl-scout.9f2rz92f8p.workers.dev/terms?via=agent).
+
+## Interpret a result
+
+- **match** gives the UTC acquisition time, scene ID, percentages, pixel counts and catalog and classification URLs.
+- **below_threshold** means no checked scene qualified. Use the best rejected scene to explain why.
+- **no_coverage** means no candidate was checked. This alone says nothing about cloud cover.
+
+The search considers up to five passes in 21 days. A truncated catalog, coverage gaps or imperfect classification can hide a usable pass. SCL classes 4, 5 and 6 count as clear. Clouds, shadows, cirrus, snow and missing data reduce the score. Retain the attribution supplied with the response.
+
+Contains modified Copernicus Sentinel data (2026). Sentinel-2 L2A COGs via AWS Open Data and Element 84 Earth Search. For a local Python alternative, [reproduce four historical checks with Rasterio](https://github.com/A5omics/sentinel-2-field-cloud-mask).
