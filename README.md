@@ -43,6 +43,10 @@ For a current search, call **one** of these tools with a non-sensitive site you 
 
 Live calls share the demo allowance. Limits include three MCP searches per IP per hour and 25 across the service per UTC day. Stop on a limit. The [REST API](https://scl-scout.9f2rz92f8p.workers.dev/docs?via=agent#limits) offers full masks and keyed searches. Keep API credentials out of MCP calls.
 
+**Repeat a live example in the console.** Open the `api_console` link in the tool result. It carries no coordinates. The console starts with Sacramento, so select **California field · Polygon · 80%** for the unchanged [site.json](site.json) example or **Reno · 1 km square · 90%** for the point above. Create a free key if needed. Check the request, then run it once. This uses one API search. Compare the scene ID and cell counts if the same pass is still available.
+
+For a custom site, use the original arguments with the [local client](#run-a-current-search). The console presets cannot reproduce your own boundary. Keep your key and recovery code out of chat.
+
 ## Why calculate cloud cover inside the boundary?
 
 On December 25, 2026 the same Sentinel-2 image covered two 400 m squares in Washington, DC just 3.65 km apart.
