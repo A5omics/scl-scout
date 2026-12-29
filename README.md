@@ -20,6 +20,17 @@ code --add-mcp '{"name":"scl-scout","type":"http","url":"https://scl-scout.9f2rz
 
 If installation links are disabled, use **MCP: Add Server** and enter the HTTP endpoint manually. Follow your organization’s access rules. [VS Code setup guide](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
 
+### Connect from Codex CLI
+
+Run `codex mcp list` first. If you already have an entry named `scl-scout`, check its URL before making changes. Otherwise, add the remote server to your user configuration and inspect it.
+
+```sh
+codex mcp add scl-scout --url https://scl-scout.9f2rz92f8p.workers.dev/mcp
+codex mcp get scl-scout
+```
+
+Start a new Codex session and use the saved-field prompt below. Scout needs no login. Leave bearer tokens and custom headers empty. A Codex session uses your usual model allowance. The saved example uses no Scout search quota. To remove this entry, run `codex mcp remove scl-scout`. [Codex MCP guide](https://developers.openai.com/codex/mcp/)
+
 ### Verify with a saved field
 
 Start with this prompt in a connected agent.
