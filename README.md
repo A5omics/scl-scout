@@ -8,6 +8,20 @@ SCL Scout finds the latest Sentinel-2 L2A scene that meets a local clear-pixel t
 
 Connect a remote Model Context Protocol client to `https://scl-scout.9f2rz92f8p.workers.dev/mcp` using Streamable HTTP and no authentication. Leave key fields empty. [Setup and limits](https://scl-scout.9f2rz92f8p.workers.dev/docs?via=agent#mcp) · [Official registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/dev.workers.9f2rz92f8p.scl-scout%2Fsentinel-2-satellite-imagery/versions/latest)
 
+### Connect from VS Code
+
+[Review SCL Scout in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522scl-scout%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fscl-scout.9f2rz92f8p.workers.dev%252Fmcp%2522%257D). Check that the HTTP endpoint matches the URL above before you approve it. The server needs no API key or local executable. Skip this step if you already configured Scout.
+
+Alternatively, run the following command once in a POSIX shell if the VS Code CLI is on your path. It adds the remote server to your user profile.
+
+```sh
+code --add-mcp '{"name":"scl-scout","type":"http","url":"https://scl-scout.9f2rz92f8p.workers.dev/mcp"}'
+```
+
+If installation links are disabled, use **MCP: Add Server** and enter the HTTP endpoint manually. Follow your organization’s access rules. [VS Code setup guide](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+
+### Verify with a saved field
+
 Start with this prompt in a connected agent.
 
 > Call sentinel2_example once. Explain the saved field rejection using the acquisition date, qualifying cells, thin cirrus count and source. Do not run a live search.
