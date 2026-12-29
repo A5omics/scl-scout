@@ -43,8 +43,23 @@ try{
  if(!Array.isArray(d.checked)||typeof d.attribution!=='string'||!('latest' in d)||
    (d.latest!==null&&d.latest.pass!==true)||(d.latest===null&&d.best&&d.best.pass!==false))
   stop('Unexpected search result.')
- const detail=s=>s?{id:s.id,acquired_utc:s.time,clear_pct:s.clear_pct,qualifying:s.clear_pixels,total:s.pixels,
-  tile_cloud_pct:s.tile_cloud_pct,catalog:s.item_url,classification:s.scl_url}:null
+ const detail=s=>{
+  if(!s)return null
+  const c=s.class_counts
+  if(!Array.isArray(c)||c.length!==12||!c.every(n=>Number.isSafeInteger(n)&&n>=0)||
+    !Number.isSafeInteger(s.pixels)||s.pixels<1||c.reduce((a,b)=>a+b)!==s.pixels||
+    c[4]+c[5]+c[6]!==s.clear_pixels||!Number.isFinite(d.min_clear)||d.min_clear<0||d.min_clear>100)
+   stop('Inconsistent classification counts or threshold.')
+  // Use whole cells, including all excluded classes in the denominator.
+  const minimum=Math.max(1,Math.ceil(d.min_clear*s.pixels/100))
+  if(s.pass!==(s.clear_pixels>=minimum))stop('Inconsistent screening decision.')
+  return {id:s.id,acquired_utc:s.time,clear_pct:s.clear_pct,qualifying:s.clear_pixels,total:s.pixels,
+   needed_to_pass:Math.max(0,minimum-s.clear_pixels),
+   no_data_cells:c[0],saturated_or_defective_cells:c[1],topographic_shadow_cells:c[2],
+   cloud_shadow_cells:c[3],unclassified_cells:c[7],medium_high_cloud_cells:c[8]+c[9],
+   thin_cirrus_cells:c[10],snow_ice_cells:c[11],
+   tile_cloud_pct:s.tile_cloud_pct,catalog:s.item_url,classification:s.scl_url}
+ }
  console.log(JSON.stringify({source:live?'api':'archive',as_of:d.as_of,min_clear:d.min_clear,
   outcome:d.latest?'match':d.checked.length?'below_threshold':'no_coverage',passes_checked:d.checked.length,
   latest:detail(d.latest),best_rejected:d.latest?null:detail(d.best),catalog_truncated:d.catalog_truncated,
