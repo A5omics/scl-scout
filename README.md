@@ -45,7 +45,7 @@ Live calls share the demo allowance. Limits include three MCP searches per IP pe
 
 **Repeat a live example in the console.** Open the `api_console` link in the tool result. It carries no coordinates. The console starts with Sacramento, so select **California field · Polygon · 80%** for the unchanged [site.json](site.json) example or **Reno · 1 km square · 90%** for the point above. Create a free key if needed. Check the request, then run it once. This uses one API search. Compare the scene ID and cell counts if the same pass is still available.
 
-For a custom site, use the original arguments with the [local client](#run-a-current-search). The console presets cannot reproduce your own boundary. Keep your key and recovery code out of chat.
+**Repeat your own site without a script.** Open `api_console` and expand **Use my own API or MCP request**. Paste just the JSON arguments you sent to `sentinel2_field` or `sentinel2_point`. Leave out credentials, tool names and results. Select **Load request** and check the coordinates and minimum clear percentage. This step stays in your browser. Create a free key if needed, then choose **Run my site search** to send the site and use one API search. You can also reuse those arguments with the [local client](#run-a-current-search). Keep your key and recovery code out of chat.
 
 ## Why calculate cloud cover inside the boundary?
 
