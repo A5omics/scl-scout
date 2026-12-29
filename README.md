@@ -4,6 +4,45 @@ SCL Scout finds the latest Sentinel-2 L2A scene that meets a local clear-pixel t
 
 [Try a site without a key](https://scl-scout.9f2rz92f8p.workers.dev/?via=agent) · [API guide](https://scl-scout.9f2rz92f8p.workers.dev/docs?via=agent#agents) · [OpenAPI 3.1](https://scl-scout.9f2rz92f8p.workers.dev/openapi.json)
 
+## Try Sentinel-2 satellite imagery screening over MCP
+
+Connect a remote Model Context Protocol client to `https://scl-scout.9f2rz92f8p.workers.dev/mcp` using Streamable HTTP and no authentication. Leave key fields empty. [Setup and limits](https://scl-scout.9f2rz92f8p.workers.dev/docs?via=agent#mcp) · [Official registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/dev.workers.9f2rz92f8p.scl-scout%2Fsentinel-2-satellite-imagery/versions/latest)
+
+Start with this prompt in a connected agent.
+
+> Call sentinel2_example once. Explain the saved field rejection using the acquisition date, qualifying cells, thin cirrus count and source. Do not run a live search.
+
+Or run this Python example in a virtual environment with `python -m pip install "mcp==2.4.1"`. The script fetches a historical response without sharing a location or using a live search.
+
+```python
+import asyncio
+from mcp import Client
+
+async def main():
+    async with Client("https://scl-scout.9f2rz92f8p.workers.dev/mcp") as client:
+        result = await client.call_tool("sentinel2_example", {})
+        if result.is_error:
+            raise RuntimeError(result.content[0].text)
+        data = result.structured_content
+        scene = data["best_rejected"]
+        print(data["outcome"], scene["acquired_utc"])
+        print(scene["qualifying"], scene["total"], scene["thin_cirrus_cells"])
+        print(scene["catalog"], data["attribution"])
+
+asyncio.run(main())
+```
+
+Expect `below_threshold` on December 16, 2026 and counts of `143 174 31`. The 100% threshold excluded this observation. Keep the rejected scene separate from a match.
+
+For a current search, call **one** of these tools with a non-sensitive site you have permission to share. Preserve the requested threshold.
+
+| Tool | Example arguments |
+| --- | --- |
+| `sentinel2_point` | `{"lat":39.515,"lon":-119.805,"width_m":1000,"min_clear":90}` |
+| `sentinel2_field` | The Polygon and minimum in [site.json](site.json) |
+
+Live calls share the demo allowance. Limits include three MCP searches per IP per hour and 25 across the service per UTC day. Stop on a limit. The [REST API](https://scl-scout.9f2rz92f8p.workers.dev/docs?via=agent#limits) offers full masks and keyed searches. Keep API credentials out of MCP calls.
+
 ## Why calculate cloud cover inside the boundary?
 
 On December 25, 2026 the same Sentinel-2 image covered two 400 m squares in Washington, DC just 3.65 km apart.
