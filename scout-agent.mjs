@@ -51,7 +51,8 @@ try{
     c[4]+c[5]+c[6]!==s.clear_pixels||!Number.isFinite(d.min_clear)||d.min_clear<0||d.min_clear>100)
    stop('Inconsistent classification counts or threshold.')
   // Use whole cells, including all excluded classes in the denominator.
-  const minimum=Math.max(1,Math.ceil(d.min_clear*s.pixels/100))
+  const baseCount=Math.floor(d.min_clear*s.pixels/100)
+  const minimum=Math.max(1,baseCount+(100*baseCount/s.pixels<d.min_clear?1:0))
   if(s.pass!==(s.clear_pixels>=minimum))stop('Inconsistent screening decision.')
   return {id:s.id,acquired_utc:s.time,clear_pct:s.clear_pct,qualifying:s.clear_pixels,total:s.pixels,
    needed_to_pass:Math.max(0,minimum-s.clear_pixels),
